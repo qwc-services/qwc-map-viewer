@@ -41,45 +41,35 @@ class QWC2Viewer:
         self.tenant_handler = tenant_handler
         self.logger = logger
 
-        config_handler = RuntimeConfig("mapViewer", logger)
-        self.tenant_config = config_handler.tenant_config(tenant)
+        config_handler = RuntimeConfig("mapViewer", logger, 'qwc-map-viewer.json')
+        self.config = config_handler.tenant_config(tenant)
 
         # path to QWC2 files
-        self.qwc2_path = self.tenant_config.get('qwc2_path', '/qwc2/')
+        self.qwc2_path = self.config.get('qwc2_path')
 
-        self.auth_service_url = self.__sanitize_url(
-            self.tenant_config.get('auth_service_url'))
+        self.auth_service_url = self.__sanitize_url(self.config.get('auth_service_url'))
 
         # OGC service URLs for themes.json
-        self.ogc_service_url = self.__sanitize_url(
-            self.tenant_config.get('ogc_service_url', '/ows'))
-        self.info_service_url = self.__sanitize_url(
-            self.tenant_config.get('info_service_url', self.ogc_service_url))
-        self.legend_service_url = self.__sanitize_url(
-            self.tenant_config.get('legend_service_url', self.ogc_service_url))
-        self.print_service_url = self.__sanitize_url(
-            self.tenant_config.get('print_service_url', self.ogc_service_url))
+        self.ogc_service_url = self.__sanitize_url(self.config.get('ogc_service_url'))
+        self.info_service_url = self.__sanitize_url(self.config.get('info_service_url')) or self.ogc_service_url
+        self.legend_service_url = self.__sanitize_url(self.config.get('legend_service_url')) or self.ogc_service_url
+        self.print_service_url = self.__sanitize_url(self.config.get('print_service_url')) or self.ogc_service_url
 
         # internal QWC service URLs for internal usage
-        self.internal_permalink_service_url = self.__sanitize_url(
-            self.tenant_config.get('internal_permalink_service_url', 'http://qwc-permalink-service:9090'))
+        self.internal_permalink_service_url = self.__sanitize_url(self.config.get('internal_permalink_service_url'))
 
-        self.db_url = self.tenant_config.get('db_url', 'postgresql:///?service=qwc_configdb')
-        self.qwc_config_schema = self.tenant_config.get('qwc_config_schema', 'qwc_config')
+        self.db_url = self.config.get('db_url')
+        self.qwc_config_schema = self.config.get('qwc_config_schema')
 
-        self.show_restricted_themes = self.tenant_config.get('show_restricted_themes', False)
-        self.show_restricted_themes_whitelist = self.tenant_config.get('show_restricted_themes_whitelist', "")
-        self.redirect_restricted_themes_to_auth = self.tenant_config.get(
-            'redirect_restricted_themes_to_auth', False
-        )
-        self.redirect_to_auth_if_no_permitted_themes = self.tenant_config.get(
-            'redirect_to_auth_if_no_permitted_themes', False
-        )
-        self.flag_themes_with_restricted_content = self.tenant_config.get('flag_themes_with_restricted_content', False)
+        self.show_restricted_themes = self.config.get('show_restricted_themes')
+        self.show_restricted_themes_whitelist = self.config.get('show_restricted_themes_whitelist')
+        self.redirect_restricted_themes_to_auth = self.config.get('redirect_restricted_themes_to_auth')
+        self.redirect_to_auth_if_no_permitted_themes = self.config.get('redirect_to_auth_if_no_permitted_themes')
+        self.flag_themes_with_restricted_content = self.config.get('flag_themes_with_restricted_content')
 
-        self.user_info_fields = self.tenant_config.get('user_info_fields', [])
-        self.display_user_info_field = self.tenant_config.get('display_user_info_field')
-        self.extra_csp_directives = self.tenant_config.get('extra_csp_directives')
+        self.user_info_fields = self.config.get('user_info_fields')
+        self.display_user_info_field = self.config.get('display_user_info_field')
+        self.extra_csp_directives = self.config.get('extra_csp_directives')
 
         # get config dir for tenant
         self.config_dir = os.path.dirname(
@@ -90,7 +80,7 @@ class QWC2Viewer:
         # NOTE: this dir will be cleaned up automatically on reload
         self.images_temp_dir = None
 
-        self.resources = self.load_resources(self.tenant_config)
+        self.resources = self.load_resources(self.config)
         self.permissions_handler = PermissionsReader(tenant, logger)
 
     def qwc2_index(self, identity, params, request_url):
@@ -209,27 +199,23 @@ class QWC2Viewer:
 
         # set QWC service URLs
         def set_service_url(key, tenant_config_key):
-            config[key] = self.__sanitize_url(self.tenant_config.get(tenant_config_key, config.get(key)))
+            config[key] = self.__sanitize_url(self.config.get(tenant_config_key) or config.get(key))
 
         set_service_url('authServiceUrl', 'auth_service_url')
         # Honour auth_service_url from JWT if set
         if identity and identity.get('auth_service_url'):
-            self.logger.debug("Setting authServiceUrl from 'auth_service_url' in set in identity")
+            self.logger.debug("Setting authServiceUrl to 'auth_service_url' set in identity")
             config["authServiceUrl"] = self.__sanitize_url(identity.get('auth_service_url'))
         set_service_url('cccConfigService', 'ccc_config_service_url')
-        set_service_url('dataproductServiceUrl', 'dataproduct_service_url')
         set_service_url('documentServiceUrl', 'document_service_url')
         set_service_url('editServiceUrl', 'data_service_url')
         set_service_url('elevationServiceUrl', 'elevation_service_url')
-        set_service_url('landRegisterService', 'landreg_service_url')
         set_service_url('mapInfoService', 'mapinfo_service_url')
         set_service_url('permalinkServiceUrl', 'permalink_service_url')
-        set_service_url('plotInfoService', 'plotinfo_service_url')
         set_service_url('searchServiceUrl', 'search_service_url')
         set_service_url('searchDataServiceUrl', 'search_data_service_url')
 
-        config['wmsDpi'] = os.environ.get(
-            'WMS_DPI', config.get('wmsDpi', '96'))
+        config['wmsDpi'] = os.environ.get('WMS_DPI', config.get('wmsDpi', '96'))
 
         username = None
         display_username = None

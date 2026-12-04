@@ -20,140 +20,151 @@
       "title": "Config options",
       "type": "object",
       "properties": {
+        "auth_required": {
+          "description": "Whether to enforce authentication before processing requests.",
+          "default": false,
+          "type": "boolean"
+        },
         "db_url": {
-          "description": "DB connection URL (for user_info_fields). Can be set to an empty string if running without DB. Default: `postgresql:///?service=qwc_configdb`",
+          "description": "DB connection URL (for user_info_fields). Can be set to an empty string if running without DB.",
+          "default": "postgresql:///?service=qwc_configdb",
           "type": "string"
         },
-        "qwc_config_schema": {
-          "description": "The name of the DB schema which stores the qwc config. Default: qwc_config",
+        "display_user_info_field": {
+          "description": "User info field of logged in user to display in viewer instead of `username`.",
+          "default": null,
           "type": "string"
         },
-        "qwc2_path": {
-          "description": "Path to QWC2 files",
+        "extra_csp_directives": {
+          "description": "Extra Content-Security-Policy header directives",
+          "default": null,
           "type": "string"
         },
-        "auth_service_url": {
-          "description": "QWC Auth Service URL",
-          "type": "string"
-        },
-        "ccc_config_service_url": {
-          "description": "CCC Service URL",
-          "type": "string"
-        },
-        "data_service_url": {
-          "description": "QWC Data Service URL",
-          "type": "string"
-        },
-        "dataproduct_service_url": {
-          "description": "DataProduct Service URL",
-          "type": "string"
-        },
-        "document_service_url": {
-          "description": "Document Service URL",
-          "type": "string"
-        },
-        "elevation_service_url": {
-          "description": "QWC Elevation Service URL",
-          "type": "string"
-        },
-        "info_service_url": {
-          "description": "QWC FeatureInfo Service URL",
-          "type": "string"
-        },
-        "landreg_service_url": {
-          "description": "Land Register Extract Service URL",
-          "type": "string"
-        },
-        "legend_service_url": {
-          "description": "QWC Legend Service URL",
-          "type": "string"
-        },
-        "mapinfo_service_url": {
-          "description": "MapInfo Service URL",
-          "type": "string"
-        },
-        "ogc_service_url": {
-          "description": "QWC OGC Service URL",
-          "type": "string"
-        },
-        "permalink_service_url": {
-          "description": "QWC Permalink Service URL",
-          "type": "string"
+        "flag_themes_with_restricted_content": {
+          "description": "Whether flag themes which are permitted but have restricted content.",
+          "default": false,
+          "type": "boolean"
         },
         "internal_permalink_service_url": {
           "description": "Internal QWC Permalink Service URL",
+          "default": "http://qwc-permalink-service:9090",
           "type": "string"
         },
-        "plotinfo_service_url": {
-          "description": "PlotInfo Service URL",
-          "type": "string"
-        },
-        "print_service_url": {
-          "description": "QWC Print Service URL",
-          "type": "string"
-        },
-        "search_data_service_url": {
-          "description": "QWC Search Result Service URL",
-          "type": "string"
-        },
-        "search_service_url": {
-          "description": "QWC Search Service URL",
-          "type": "string"
-        },
-        "show_restricted_themes": {
-          "description": "Whether to insert placeholder items for restricted themes in themes.json",
-          "type": "boolean"
-        },
-        "show_restricted_themes_whitelist": {
-          "description": "Whitelist of restricted theme names to include in themes.json. If empty, all restricted themes are shown.",
+        "public_paths": {
+          "description": "Optional: List of paths that will be accessible without a JWT identity, if auth_required is set.",
+          "default": [],
           "type": "array",
           "items": {
             "type": "string"
           }
         },
-        "flag_themes_with_restricted_content": {
-          "description": "Whether flag themes which are permitted but have restricted content.",
-          "type": "boolean"
+        "qwc_config_schema": {
+          "description": "The name of the DB schema which stores the qwc config.",
+          "default": "qwc_config",
+          "type": "string"
+        },
+        "qwc2_path": {
+          "description": "Path to QWC viewer files.",
+          "default": "/qwc2",
+          "type": "string"
         },
         "redirect_restricted_themes_to_auth": {
           "description": "Whether to redirect to login on auth service if requesting a restricted theme in URL params",
+          "default": false,
           "type": "boolean"
         },
         "redirect_to_auth_if_no_permitted_themes": {
           "description": "Whether to redirect to login on auth service if no themes are permitted",
+          "default": false,
           "type": "boolean"
+        },
+        "show_restricted_themes": {
+          "description": "Whether to insert placeholder items for restricted themes in themes.json",
+          "default": false,
+          "type": "boolean"
+        },
+        "show_restricted_themes_whitelist": {
+          "description": "Whitelist of restricted theme names to include in themes.json. If empty, all restricted themes are shown.",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "user_info_fields": {
           "description": "List of user info fields to read from DB (if db_url is set) or from JWT identity",
+          "default": [],
           "type": "array",
           "items": {
             "type": "string"
           }
         },
-        "display_user_info_field": {
-          "description": "User info field to display instead of username",
+        "auth_service_url": {
+          "description": "QWC Auth Service URL.",
+          "default": "/auth/",
           "type": "string"
         },
-        "auth_required": {
-          "description": "Whether to enforce authentication before processing requests. Default: false",
-          "type": "boolean"
+        "info_service_url": {
+          "description": "QWC FeatureInfo Service URL. If empty, defaults to `ogc_service_url`.",
+          "default": null,
+          "type": "string"
         },
-        "public_paths": {
-          "description": "Optional: List of paths that will be accessible without a JWT identity, if auth_required is set.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+        "legend_service_url": {
+          "description": "QWC Legend Service URL. If empty, defaults to `ogc_service_url`.",
+          "default": null,
+          "type": "string"
         },
-        "extra_csp_directives": {
-          "description": "Extra Content-Security-Policy header directives",
+        "ogc_service_url": {
+          "description": "QWC OGC Service URL",
+          "default": "/ows/",
+          "type": "string"
+        },
+        "print_service_url": {
+          "description": "QWC Print Service URL. If empty, defaults to `ogc_service_url`.",
+          "default": null,
+          "type": "string"
+        },
+        "data_service_url": {
+          "description": "QWC Data Service URL, overrides `config.json` value if set.",
+          "default": null,
+          "type": "string"
+        },
+        "document_service_url": {
+          "description": "Document Service URL, overrides `config.json` value if set.",
+          "default": null,
+          "type": "string"
+        },
+        "elevation_service_url": {
+          "description": "QWC Elevation Service URL, overrides `config.json` value if set.",
+          "default": null,
+          "type": "string"
+        },
+        "mapinfo_service_url": {
+          "description": "MapInfo Service URL, overrides `config.json` value if set.",
+          "default": null,
+          "type": "string"
+        },
+        "permalink_service_url": {
+          "description": "QWC Permalink Service URL, overrides `config.json` value if set.",
+          "default": null,
+          "type": "string"
+        },
+        "search_data_service_url": {
+          "description": "QWC Search Result Service URL, overrides `config.json` value if set.",
+          "default": null,
+          "type": "string"
+        },
+        "search_service_url": {
+          "description": "QWC Search Service URL, overrides `config.json` value if set.",
+          "default": null,
           "type": "string"
         }
       },
       "required": [
         "qwc2_path",
         "ogc_service_url"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resources": {
       "title": "Resources",
