@@ -25,37 +25,58 @@ jobs:
       id: get_tag
       run: |
         if [ ${{ endsWith(github.ref, '-lts') }} = true ]; then
-          echo "tag=latest-lts,latest-${GITHUB_REF:11:4}-lts,${GITHUB_REF:10}" >>$GITHUB_OUTPUT
+          echo "lts_suffix=-${GITHUB_REF:11:4}-lts" >>$GITHUB_OUTPUT
           echo "bundle_version=${GITHUB_REF:10:5}.0.${GITHUB_REF:16}" >>$GITHUB_OUTPUT
-          echo "base_tag=latest-${GITHUB_REF:11:4}-lts" >>$GITHUB_OUTPUT
         else
-          echo "tag=latest,${GITHUB_REF:10}" >>$GITHUB_OUTPUT
           echo "bundle_version=${GITHUB_REF:10}" >>$GITHUB_OUTPUT
-          echo "base_tag=latest" >>$GITHUB_OUTPUT
         fi
-        echo "map_viewer_base_version=${GITHUB_REF:10}" >>$GITHUB_OUTPUT
 
-    - name: Build and publish base image
+    - name: Build and publish base image (latest)
       uses: elgohr/Publish-Docker-Github-Action@v5
       env:
-        BASE_TAG: ${{ steps.get_tag.outputs.base_tag }}
-        UPDATE_DEPS: ${{ startsWith(steps.get_tag.outputs.tag, 'latest') }}
+        BASE_TAG: "latest${{ steps.get_tag.outputs.lts_suffix }}"
+        UPDATE_DEPS: true
       with:
         name: sourcepole/qwc-map-viewer-base
         username: ${{ secrets.DOCKER_HUB_USER }}
         password: ${{ secrets.DOCKER_HUB_PASSWORD }}
-        tags: "${{ steps.get_tag.outputs.tag }}"
+        tags: "latest${{ steps.get_tag.outputs.lts_suffix }}"
         buildargs: BASE_TAG,UPDATE_DEPS
 
-    - name: Build and publish stock image
+    - name: Build and publish stock image (latest)
       uses: elgohr/Publish-Docker-Github-Action@v5
       env:
         QWC2_URL: https://github.com/qgis/qwc2/releases/download/${{ steps.get_tag.outputs.bundle_version }}/qwc2-stock-app.zip
-        BASE_IMAGE_VERSION: ${{ steps.get_tag.outputs.map_viewer_base_version }}
+        BASE_IMAGE_VERSION: "latest${{ steps.get_tag.outputs.lts_suffix }}"
       with:
         name: sourcepole/qwc-map-viewer
         username: ${{ secrets.DOCKER_HUB_USER }}
         password: ${{ secrets.DOCKER_HUB_PASSWORD }}
-        tags: "${{ steps.get_tag.outputs.tag }}"
+        tags: "latest${{ steps.get_tag.outputs.lts_suffix }}"
+        dockerfile: Dockerfile-qwc2-app
+        buildargs: QWC2_URL,BASE_IMAGE_VERSION
+
+    - name: Build and publish base image (versioned)
+      uses: elgohr/Publish-Docker-Github-Action@v5
+      env:
+        BASE_TAG: "latest${{ steps.get_tag.outputs.lts_suffix }}"
+        UPDATE_DEPS: false
+      with:
+        name: sourcepole/qwc-map-viewer-base
+        username: ${{ secrets.DOCKER_HUB_USER }}
+        password: ${{ secrets.DOCKER_HUB_PASSWORD }}
+        tags: ${{ github.ref_name }}
+        buildargs: BASE_TAG,UPDATE_DEPS
+
+    - name: Build and publish stock image (versioned)
+      uses: elgohr/Publish-Docker-Github-Action@v5
+      env:
+        QWC2_URL: https://github.com/qgis/qwc2/releases/download/${{ steps.get_tag.outputs.bundle_version }}/qwc2-stock-app.zip
+        BASE_IMAGE_VERSION: ${{ github.ref_name }}
+      with:
+        name: sourcepole/qwc-map-viewer
+        username: ${{ secrets.DOCKER_HUB_USER }}
+        password: ${{ secrets.DOCKER_HUB_PASSWORD }}
+        tags: ${{ github.ref_name }}
         dockerfile: Dockerfile-qwc2-app
         buildargs: QWC2_URL,BASE_IMAGE_VERSION
